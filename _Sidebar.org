@@ -1,1 +1,2 @@
-ewqqw'
+** 首页
+[[https://github.com/ThunderTj/How-to-do.wiki.git][Home]]
