@@ -1,2 +1,0 @@
-## Migration Guide
-* [3.0 Migration Guide](https://github.com/onevcat/Kingfisher/wiki/Kingfisher-3.0-Migration-Guide)
