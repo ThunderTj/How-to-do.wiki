@@ -1,2 +1,2 @@
-** 首页
-[Home](https://github.com/ThunderTj/How-to-do.wiki.git)
+## Migration Guide
+* [3.0 Migration Guide](https://github.com/onevcat/Kingfisher/wiki/Kingfisher-3.0-Migration-Guide)
