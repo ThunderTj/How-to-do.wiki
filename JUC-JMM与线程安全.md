@@ -4,9 +4,11 @@
 
 线程之间通过共享程序公共的状态，通过读-写内存中公共状态的方式来进行隐式的通信。同步指的是程序在控制多个线程之间执行程序的相对顺序的机制，在共享内存模型中，同步是显式的，程序员必须显式指定某个方法/代码块需要在多线程之间互斥执行。
 
-在说Java内存模型之前，我们先说一下Java的内存结构，也就是运行时的数据区域：
+在说Java内存模型之前，我们先说一下**Java的内存结构，也就是运行时的数据区域**：
 
 Java虚拟机在执行Java程序的过程中，会把它管理的内存划分为几个不同的数据区域，这些区域都有各自的用途、创建时间、销毁时间。这些区域里的一些数据在JVM启动的时候创建，在JVM退出的时候销毁，而其他的数据依赖于每一个线程，在线程创建时创建，在线程退出时销毁。
+
+![](https://raw.githubusercontent.com/wiki/ThunderTj/How-to-do/images/jvm_01.jpeg)
 
 Java运行时数据区分为下面几个内存区域：
 
@@ -22,7 +24,7 @@ Java栈总是与线程关联在一起的，每当创建一个线程，JVM就会�
 
 在Java虚拟机规范中，对这个区域规定了两种异常状况：如果线程请求的栈深度大于虚拟机所允许的深度，将抛出StackOverflowError异常；如果虚拟机可以动态扩展，如果扩展时无法申请到足够的内存，就会抛出OutOfMemoryError异常。在Hot Spot虚拟机中，可以使用-Xss参数来设置栈的大小。栈的大小直接决定了函数调用的可达深度。
 
-img
+![](https://raw.githubusercontent.com/wiki/ThunderTj/How-to-do/images/jvm_02.jpeg)
 
 3.堆 Heap
 
@@ -40,7 +42,9 @@ img
 
 本地方法栈和Java栈所发挥的作用非常相似，区别不过是Java栈为JVM执行Java方法服务，而本地方法栈为JVM执行Native方法服务。本地方法栈也会抛出StackOverflowError和OutOfMemoryError异常。
 
-Java运行时内存区域与硬件内存架构之间的桥接 硬件内存架构没有区分线程栈和堆，对于硬件，所有的线程栈和堆都分布在主内中。部分线程栈和堆可能有时候会出现在CPU缓存中和CPU内部的寄存器中。如下图所示： img
+Java运行时内存区域与硬件内存架构之间的桥接 硬件内存架构没有区分线程栈和堆，对于硬件，所有的线程栈和堆都分布在主内中。部分线程栈和堆可能有时候会出现在CPU缓存中和CPU内部的寄存器中。如下图所示： 
+
+![](https://raw.githubusercontent.com/wiki/ThunderTj/How-to-do/images/volatile_02.png)
 
 一.JAVA内存模型(JMM)
 
@@ -68,12 +72,13 @@ write:工作区内存将store操作指定的变量同步到主内存中.此操�
 
 线程状态: (see Thread.State)
 
-NEW:新创建线程,尚未开启.
-RUNNABLE:当前线程已经被启动或者正在被运行,处于此状态的线程标明即将或者已经得到了运行资源.
-WAITING:如果线程因为wait()/join()/LockSupport.park(this)/sleep()导致当前线程无法继续执行或者获得资源.
-BLOCKED:如果当前线程因为对象锁获取时,被"阻塞",那么线程将处于BLOCKED状态,此状态下,线程不会释放资源.
-TERMINATED:线程执行结束,资源即将被回收.
-    public enum State {
+1. NEW:新创建线程,尚未开启.
+2. RUNNABLE:当前线程已经被启动或者正在被运行,处于此状态的线程标明即将或者已经得到了运行资源.
+3. WAITING:如果线程因为wait()/join()/LockSupport.park(this)/sleep()导致当前线程无法继续执行或者获得资源.
+4. BLOCKED:如果当前线程因为对象锁获取时,被"阻塞",那么线程将处于BLOCKED状态,此状态下,线程不会释放资源.
+5. TERMINATED:线程执行结束,资源即将被回收.、
+
+``public enum State {
         /**
          * Thread state for a thread which has not yet started.
          */
@@ -136,8 +141,9 @@ TERMINATED:线程执行结束,资源即将被回收.
          * The thread has completed execution.
          */
         TERMINATED;
-    }
-​ 在JAVA中(甚至任何语言或者平台中)确保线程安全的方式,无外乎"同步锁"和"CAS","同步锁"是一种粗暴而严格的同步手段,它强制对资源的访问必须队列化,一个资源在任何时候只能有一个线程可访问.在java中"synchronized"修饰词可以用来同步方法的调用,synchronized可以指定需要同步的对象,如果 没有指定,默认为当前对象,如果是static方法,则表示对Class同步.synchronized关键词在编译之后,最终会生成2个指令:monitorenter和monitorexit,执行引擎如果遇到monitorenter指令,将会尝试获取对象锁,如果获取成功,则锁计数器+1,同时工作区中的对象值将视为无效，重新从主存中load；monitorexit将导致锁计数器-1，即释放锁，此时将会把对象值从工作区缓存中write到主存中;如果计数器为0,则表示此对象没有被任何线程加锁.如果获取锁失败,当前线程阻塞.此外synchronized本身具有"重入性"语义,如果此对象上的monitor是当前线程,那么锁获取操作将直接成功.
+    }``
+
+ 在JAVA中(甚至任何语言或者平台中)确保线程安全的方式,无外乎"同步锁"和"CAS","同步锁"是一种粗暴而严格的同步手段,它强制对资源的访问必须队列化,一个资源在任何时候只能有一个线程可访问.在java中"synchronized"修饰词可以用来同步方法的调用,synchronized可以指定需要同步的对象,如果 没有指定,默认为当前对象,如果是static方法,则表示对Class同步.synchronized关键词在编译之后,最终会生成2个指令:monitorenter和monitorexit,执行引擎如果遇到monitorenter指令,将会尝试获取对象锁,如果获取成功,则锁计数器+1,同时工作区中的对象值将视为无效，重新从主存中load；monitorexit将导致锁计数器-1，即释放锁，此时将会把对象值从工作区缓存中write到主存中;如果计数器为0,则表示此对象没有被任何线程加锁.如果获取锁失败,当前线程阻塞.此外synchronized本身具有"重入性"语义,如果此对象上的monitor是当前线程,那么锁获取操作将直接成功.
 
 我们不再争论synchronized锁和ReentrantLock API锁谁更优秀,这一把双刃剑,性能方面两者在普通情况下(即无复杂递深的lock调用或者多层synchronized)性能几乎差不多,synchronized稍微优秀一些.但是ReentrantLock提供了多样化的控制以及Condition机制,可以帮助我们有效的控制并发环境中,让线程遵循条件的阻塞和唤醒;例如BlockingQueue的实现机制.
 
