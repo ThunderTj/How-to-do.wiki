@@ -6,3 +6,4 @@
 * [分布式理论](https://github.com/ThunderTj/How-to-do/wiki/分布式理论)
 ## JAVA
 * [JUC-JMM与线程安全](https://github.com/ThunderTj/How-to-do/wiki/JUC-JMM与线程安全)
+* [JUC-指令重排与内存屏障](https://github.com/ThunderTj/How-to-do/wiki/JUC-指令重排与内存屏障)
